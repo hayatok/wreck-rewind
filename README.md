@@ -110,7 +110,13 @@
 
 Unity 6000.3.28f1 で `Game` を開き、`Assets/Scenes/Arcade.unity` を再生する。ゲームの入口は `Game.cs`。プレイ中にメッシュとHUDを組み立てる。
 
-Windows版はエディターの `Wreck Rewind > Build Windows Prototype` または `unity run Game --timeout 480 -- -nographics -executeMethod WreckRewind.Editor.BuildPrototype.Windows` で作る。出力先は `out/Product`。
+同じ Unity プロジェクトから、Windows x64 版とブラウザー版をビルドできる。CLI はリポジトリのルートで実行する。
+
+Windows x64 版はエディターの `Wreck Rewind > Build Windows Prototype` または次のコマンドで作る。`out/Product` に出力される `Wreck Rewind.exe` を起動する。別の PC に移す場合は、データフォルダや DLL も実行ファイルと一緒にコピーする。
+
+```powershell
+unity run Game --timeout 900 -- -nographics -buildTarget Win64 -executeMethod WreckRewind.Editor.BuildPrototype.Windows
+```
 
 ブラウザー版は Unity 6000.3.28f1 の Web Build Support を追加し、エディターの `Wreck Rewind > Build Web for GitHub Pages` を実行する。CLI では `unity run Game --timeout 1500 -- -nographics -buildTarget WebGL -executeMethod WreckRewind.Editor.BuildPrototype.Web`。出力先は `out/WebGame`。ローカルで確認するときは `python -m http.server 8000 --directory out/WebGame` で配信する。
 
