@@ -6,6 +6,8 @@
 /Game/UserSettings/
 /Game/MemoryCaptures/
 /Game/.vscode/
+/Game/Assets/Resources/PerformanceTestRun*.json
+/Game/Assets/Resources/PerformanceTestRun*.json.meta
 /out/
 /tools/__pycache__/
 *.csproj

@@ -15,7 +15,7 @@ namespace WreckRewind
         private const float FacadeCellSize=15;
         private readonly Dictionary<Vector2Int,List<(RealCity.Shape shape,float height)>> facadeNeighbors=new();
 
-        private void BuildRealArchitecture()
+        private IEnumerable<object> BuildRealArchitecture()
         {
             var selected=new HashSet<RealCity.Shape>(RealMap.Landmarks);
             var parts=RealMap.Parts.Where(p=>p.Area>7&&p.Rim.Length<=90).ToArray();
@@ -23,8 +23,11 @@ namespace WreckRewind
             IndexFacadeNeighbors();
             var steelLandmarks=RealMap.Landmarks.Where(shape=>shape.Rim!=null&&
                 RealCity.Get(shape.Tags,"tower:construction")=="lattice").ToArray();
+            int batch=0;
             foreach(var shape in RealMap.Buildings.OrderByDescending(s=>selected.Contains(s)).ThenBy(s=>s.Center.sqrMagnitude).Take(1850))
             {
+                // Web players reclaim the temporary mesh builders between frames.
+                if(++batch%18==0)yield return null;
                 if(!RealCity.Near(shape.Center,14)||shape.Rim.Length>170||roadConflicts.Contains(shape))continue;
                 if(steelLandmarks.Any(tower=>shape!=tower&&IsSeparateTowerComponent(shape,tower)))continue;
                 var outline=BuildingOutline.Create(shape.Rim,shape.Holes);

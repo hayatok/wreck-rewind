@@ -27,11 +27,14 @@ namespace WreckRewind
         private readonly List<Mesh> meshes = new();
         public readonly List<Target> Targets = new();
         public readonly GameObject Root;
-        public readonly Transform Car;
-        public readonly Transform Blade;
-        public readonly Transform TrailLeft, TrailRight;
-        public readonly MeshRenderer Headlights;
-        public readonly Vector2 Start, Heading, DemoStart;
+        public Transform Car { get; private set; }
+        public Transform Blade { get; private set; }
+        public Transform TrailLeft { get; private set; }
+        public Transform TrailRight { get; private set; }
+        public MeshRenderer Headlights { get; private set; }
+        public Vector2 Start { get; private set; }
+        public Vector2 Heading { get; private set; }
+        public readonly Vector2 DemoStart;
         public Target OpeningRoadSign { get; private set; }
         public Target OpeningVendor { get; private set; }
         public readonly District District;
@@ -54,7 +57,7 @@ namespace WreckRewind
         private int nextId;
 
         public CityWorld(District district, int challenge, bool lab, Material material, Material light = null,bool openTown=false,
-            RealCity realMap=null)
+            RealCity realMap=null,bool deferRealTown=false)
         {
             District=district; this.challenge=challenge; this.lab=lab; this.material=material;
             RealMap=realMap;
@@ -86,7 +89,12 @@ namespace WreckRewind
             Heading=Driving.Rotate(Vector2.up,district.Rotation);
             if(realMap!=null)
             {
-                (Start,Heading)=BuildRealTown();
+                if(deferRealTown)
+                {
+                    Root.SetActive(false);
+                    return;
+                }
+                foreach(var step in BuildRealTown()) { }
             }
             else if(openTown){BuildOpenTown();BuildShiomiLife();}
             else
@@ -102,6 +110,17 @@ namespace WreckRewind
                 BuildSpreadYard();
                 if(!lab)BuildNorthWorksite();
             }
+            FinishGeometry(light);
+        }
+
+        internal IEnumerable<object> PrepareRealTown(Material light)
+        {
+            foreach(var step in BuildRealTown())yield return step;
+            FinishGeometry(light);
+        }
+
+        private void FinishGeometry(Material light)
+        {
             Attach("Street surface",ground,Root.transform);
             if(light!=null) Attach("Streetlight glow",illumination,Root.transform).GetComponent<MeshRenderer>().sharedMaterial=light;
             Car=new GameObject("D-01 Demolition loader").transform;

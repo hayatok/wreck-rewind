@@ -46,7 +46,7 @@ namespace WreckRewind.Editor
             try
             {
                 PlayerSettings.WebGL.template = "PROJECT:WreckRewind";
-                PlayerSettings.WebGL.compressionFormat = WebGLCompressionFormat.Brotli;
+                PlayerSettings.WebGL.compressionFormat = WebGLCompressionFormat.Gzip;
                 PlayerSettings.WebGL.decompressionFallback = true;
                 PlayerSettings.WebGL.exceptionSupport = WebGLExceptionSupport.ExplicitlyThrownExceptionsOnly;
                 Build(BuildTarget.WebGL, output);

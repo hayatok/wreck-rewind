@@ -35,7 +35,7 @@ namespace WreckRewind
             public long End=>Road.Nodes[Index+1];
         }
 
-        private (Vector2 position,Vector2 heading) BuildRealTown()
+        private IEnumerable<object> BuildRealTown()
         {
             ground.Box(0,-.28f,0,960,.5f,960,Color.Lerp(Appearance.Soil,ToyPalette.Pavement,.13f),CityFinish.BasePlate);
             foreach(var shape in RealMap.Land.OrderBy(s=>RealCity.IsWater(s.Tags)))
@@ -90,10 +90,16 @@ namespace WreckRewind
                     Register(segment.Start,segment);
                     Register(segment.End,segment);
                 }
-            FitRealStreets();
-            foreach(var segment in realSegments)PaintRealStreet(segment);
+            foreach(var step in FitRealStreets())yield return step;
+            int batch=0;
+            foreach(var segment in realSegments)
+            {
+                if(++batch%96==0)yield return null;
+                PaintRealStreet(segment);
+            }
             foreach(var pair in realJunctions)
             {
+                if(++batch%96==0)yield return null;
                 var junction=pair.Value;
                 if(junction.Count<2)continue;
                 Vector2 at=junction[0].Start==pair.Key?junction[0].A:junction[0].B;
@@ -116,7 +122,9 @@ namespace WreckRewind
                 }
             }
 
-            BuildRealArchitecture();
+            yield return null;
+            foreach(var step in BuildRealArchitecture())yield return step;
+            yield return null;
             var approach=realSegments.Where(s=>RealCity.Near((s.A+s.B)*.5f,-30)&&s.Length>=25)
                 .OrderBy(s=>(s.A+s.B).sqrMagnitude*.25f-Mathf.Min(s.Length,100)*85+
                     Mathf.Max(0,6-s.Width)*6400+
@@ -161,6 +169,7 @@ namespace WreckRewind
                     Mathf.Abs(item.Position.y-at.y)<item.Half.y+.8f);
             }
             BuildRealRail(start);
+            yield return null;
             foreach(var (at,axis) in parkingStalls.OrderBy(x=>(x.at-start).sqrMagnitude).Take(34))
             {
                 if(Occupied(at)||Occupied(at+axis*1.55f)||Occupied(at-axis*1.55f)||InStartingLane(at)||
@@ -196,10 +205,13 @@ namespace WreckRewind
                 }
             }
             BuildSupplyBays(start,Occupied,InStartingLane);
+            yield return null;
             BuildRealVegetation(at=>Occupied(at)||InStartingLane(at)||IsOnGroundTrack(at));
+            yield return null;
             int streets=0;
             foreach(var segment in realSegments.OrderBy(s=>((s.A+s.B)*.5f-start).sqrMagnitude))
             {
+                if(++batch%48==0)yield return null;
                 if(segment.Length<6)continue;
                 float inset=segment.Road.IsWalkway?.32f:Mathf.Max(.5f,segment.Width*.5f-.74f);
                 for(float offset=5;offset<segment.Length-2;offset+=segment.Road.IsWalkway?12:9)
@@ -234,9 +246,10 @@ namespace WreckRewind
                 }
                 if(streets>=1040)break;
             }
+            yield return null;
             BuildRealLife();
             RoadArrow(start-heading*1.8f,heading,StreetPalette.Ochre);
-            return (start,heading);
+            (Start,Heading)=(start,heading);
 
             bool InStartingLane(Vector2 at)
             {

@@ -308,18 +308,24 @@ namespace WreckRewind
         }
         private void BuildCity(int selected,int rule,bool isLab,bool openTown=false,RealCity realMap=null)
         {
-            Light currentSun=RenderSettings.sun;
             var replacement=new CityWorld(District.All[selected],rule,isLab,cityMaterial,lightMaterial,openTown,realMap);
+            UseCity(replacement,selected,rule,isLab,openTown);
+        }
+
+        private void UseCity(CityWorld replacement,int selected,int rule,bool isLab,bool openTown)
+        {
+            Light currentSun=RenderSettings.sun;
             pursuit?.Dispose();
             pursuit=null;
             effects?.Dispose();
             city?.Dispose();
             sound?.StopEffects();
             city=replacement;
+            city.Root.SetActive(true);
             SetStreetLight(replacement.StreetSun,currentSun);
             commission=openTown||isLab||rule==0&&city.CommissionStore==null?null:new Commission(rule,selected,city.CommissionStore);
             driving=new Driving(city.Targets);
-            if(realMap!=null)
+            if(city.RealMap!=null)
             {
                 driving.RoadPassable=city.IsRealRoadPassable;
                 driving.SlideAlongBank=city.SlideAlongBank;

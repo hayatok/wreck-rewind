@@ -14,8 +14,9 @@ namespace WreckRewind
         private static Vector2Int RoadFitKey(Vector2 p)=>new(Mathf.FloorToInt(p.x/RoadFitCell),
             Mathf.FloorToInt(p.y/RoadFitCell));
 
-        private void FitRealStreets()
+        private IEnumerable<object> FitRealStreets()
         {
+            int batch=0;
             foreach(var shape in RealMap.Buildings)
             {
                 if(!RealCity.Near(shape.Center,55)||RealCity.Get(shape.Tags,"building")=="roof"||
@@ -34,6 +35,7 @@ namespace WreckRewind
             var shapes=new HashSet<RealCity.Shape>();
             foreach(var lane in realSegments)
             {
+                if(++batch%128==0)yield return null;
                 float range=lane.Road.Width*.5f+3.4f;
                 Collect(lane.A,lane.B,range);
                 if(!lane.Road.Bridge&&!lane.Road.Covered&&lane.Length>=4&&lane.Road.Type is
@@ -52,6 +54,7 @@ namespace WreckRewind
             }
             foreach(var lane in realSegments)
             {
+                if(++batch%128==0)yield return null;
                 if(lane.Road.Bridge||lane.Road.Covered)continue;
                 float half=lane.Road.Width*.5f;
                 Collect(lane.A,lane.B,half+3.4f);
@@ -85,6 +88,7 @@ namespace WreckRewind
             }
             foreach(var (node,legs) in realJunctions)
             {
+                if(++batch%128==0)yield return null;
                 if(legs.Count<2)continue;
                 Vector2 at=legs[0].Start==node?legs[0].A:legs[0].B;
                 float room=18;

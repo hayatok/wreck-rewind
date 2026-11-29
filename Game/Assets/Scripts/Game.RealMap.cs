@@ -24,6 +24,7 @@ namespace WreckRewind
 #if UNITY_WEBGL && !UNITY_EDITOR
         private const string WebUpload="/wreck-rewind-upload.osm";
         private bool webMapFileSelected;
+        private CityWorld pendingMapCity;
 
         [DllImport("__Internal")]
         private static extern void WreckRewindChooseMapFile(string receiver);
@@ -212,6 +213,31 @@ namespace WreckRewind
             }
             screens.MapProgress("街を組み立てています…",true);
             yield return null;
+#if UNITY_WEBGL && !UNITY_EDITOR
+            if(city.RealMap!=cityData)
+            {
+                pendingMapCity=new CityWorld(District.All[0],0,false,cityMaterial,lightMaterial,true,cityData,true);
+                using var stages=pendingMapCity.PrepareRealTown(lightMaterial).GetEnumerator();
+                while(true)
+                {
+                    bool more;
+                    try{more=stages.MoveNext();}
+                    catch(InvalidOperationException error)
+                    {
+                        Debug.LogException(error);
+                        pendingMapCity.Dispose();
+                        pendingMapCity=null;
+                        Fail("この範囲を組み立てられませんでした。中心を変えてください。");
+                        yield break;
+                    }
+                    if(!more)break;
+                    yield return null;
+                }
+                var replacement=pendingMapCity;
+                pendingMapCity=null;
+                UseCity(replacement,0,0,false,true);
+            }
+#endif
             try
             {
                 mapLoading=null;
@@ -274,9 +300,12 @@ namespace WreckRewind
                 mapRequest.Dispose();
                 mapRequest=null;
             }
-            if(mapLoading==null)return;
-            StopCoroutine(mapLoading);
+            if(mapLoading!=null)StopCoroutine(mapLoading);
             mapLoading=null;
+#if UNITY_WEBGL && !UNITY_EDITOR
+            pendingMapCity?.Dispose();
+            pendingMapCity=null;
+#endif
         }
     }
 }
