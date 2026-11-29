@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="街を走り、破壊をつないで解体指令を完了するアーケードゲーム。">
+  <title>夜間解体班 · Wreck Rewind</title>
+  <style>
+    :root { color-scheme: dark; background: #101519; color: #f2e5c8; font-family: system-ui, sans-serif; }
+    * { box-sizing: border-box; }
+    body { margin: 0; min-height: 100dvh; display: grid; grid-template-rows: 1fr auto; }
+    main { display: grid; place-items: center; min-width: 0; min-height: 0; }
+    #stage { position: relative; display: grid; width: min(100vw, calc((100dvh - 3.25rem) * 16 / 9)); aspect-ratio: 16 / 9; background: #151d23; }
+    #game { display: block; width: 100%; height: 100%; min-width: 0; min-height: 0; outline: none; }
+    #stage:fullscreen { width: 100%; height: 100%; aspect-ratio: auto; }
+    #start { position: absolute; inset: 0; display: grid; align-content: center; justify-items: start; gap: 1rem; padding: max(5vw, 1.5rem); overflow: auto; background: #151d23; }
+    #start[hidden], [hidden] { display: none !important; }
+    .stamp { display: inline-block; padding: .23em .5em; background: #f6c13f; color: #181b1d; font-weight: 900; transform: rotate(-6deg); }
+    h1 { font-size: clamp(1.8rem, 9vw, 7rem); line-height: 1; margin: 0; letter-spacing: .02em; }
+    p { margin: 0; }
+    button { font: inherit; font-weight: 700; color: #191d22; background: #f6c13f; border: 0; padding: .56em .85em; cursor: pointer; }
+    button:focus-visible, a:focus-visible { outline: 2px solid #84edd0; outline-offset: 4px; }
+    footer { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .5rem 1rem; padding: .45rem max(1rem, 3vw); font-size: .82rem; }
+    footer button { background: #283843; color: #f2e5c8; }
+    a { color: #a8d6c6; }
+    progress { width: min(100%, 26rem); accent-color: #f6c13f; }
+  </style>
+</head>
+<body>
+  <main aria-label="夜間解体班">
+    <div id="stage">
+      <canvas id="game" tabindex="0" aria-label="夜間解体班のゲーム画面"></canvas>
+      <div id="start">
+        <h1><span class="stamp">夜間</span> 解体班</h1>
+        <p id="status" role="status">WASDで操舵、Space長押しでダッシュ。</p>
+        <button id="play">ゲームを開始</button>
+        <progress id="loading" max="1" value="0" aria-label="読み込み進捗" hidden></progress>
+      </div>
+    </div>
+  </main>
+  <footer>
+    <span><a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a> · <a href="Licenses/OpenStreetMap.txt">地図データ</a></span>
+    <button id="fullscreen" hidden>全画面</button>
+  </footer>
+  <script>
+    const stage = document.querySelector("#stage");
+    const canvas = document.querySelector("#game");
+    const start = document.querySelector("#start");
+    const play = document.querySelector("#play");
+    const status = document.querySelector("#status");
+    const loading = document.querySelector("#loading");
+    const fullscreen = document.querySelector("#fullscreen");
+    const build = "Build";
+    const config = {
+      dataUrl: build + "/WebGame.data.unityweb",
+      frameworkUrl: build + "/WebGame.framework.js.unityweb",
+      codeUrl: build + "/WebGame.wasm.unityweb",
+      streamingAssetsUrl: "StreamingAssets",
+      companyName: "Wreck Rewind",
+      productName: "Wreck Rewind",
+      productVersion: "0.1.0",
+      devicePixelRatio: Math.min(window.devicePixelRatio || 1, 1.5),
+      autoSyncPersistentDataPath: true
+    };
+
+    play.addEventListener("click", () => {
+      if (!window.WebGL2RenderingContext) {
+        status.textContent = "WebGL 2に対応しているPCブラウザーで開いてください。";
+        return;
+      }
+      play.hidden = true;
+      loading.hidden = false;
+      status.textContent = "ゲームを読み込み中…";
+      const loader = document.createElement("script");
+      loader.src = build + "/WebGame.loader.js";
+      const failed = (error) => {
+        console.error(error);
+        loading.hidden = true;
+        status.textContent = "起動できませんでした。再読み込みするか、WebGL 2に対応したブラウザーをお試しください。";
+      };
+      loader.onerror = () => failed("Unity loader failed to load");
+      loader.onload = () => createUnityInstance(canvas, config, (progress) => {
+        loading.value = progress;
+      }).then(() => {
+        start.hidden = true;
+        fullscreen.hidden = !stage.requestFullscreen;
+        canvas.focus();
+      }).catch(failed);
+      document.body.appendChild(loader);
+    });
+    fullscreen.addEventListener("click", () => {
+      stage.requestFullscreen().then(() => canvas.focus()).catch(console.warn);
+    });
+    canvas.addEventListener("pointerdown", () => canvas.focus());
+    window.addEventListener("keydown", (event) => {
+      if (!start.hidden || document.activeElement !== canvas || event.ctrlKey || event.metaKey || event.altKey) return;
+      if (/^F[2-8]$|^Arrow|^Tab$|^ $/.test(event.key)) event.preventDefault();
+    }, { capture: true });
+  </script>
+</body>
+</html>
