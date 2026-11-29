@@ -112,7 +112,7 @@ Unity 6000.3.28f1 で `Game` を開き、`Assets/Scenes/Arcade.unity` を再生�
 
 Windows版はエディターの `Wreck Rewind > Build Windows Prototype` または `unity run Game --timeout 480 -- -nographics -executeMethod WreckRewind.Editor.BuildPrototype.Windows` で作る。出力先は `out/Product`。
 
-ブラウザー版は Unity 6000.3.28f1 の Web Build Support を追加し、エディターの `Wreck Rewind > Build Web for GitHub Pages` を実行する。CLI では `unity run Game --timeout 900 -- -nographics -buildTarget WebGL -executeMethod WreckRewind.Editor.BuildPrototype.Web`。出力先は `out/WebGame`。ローカルで確認するときは `python -m http.server 8000 --directory out/WebGame` で配信する。
+ブラウザー版は Unity 6000.3.28f1 の Web Build Support を追加し、エディターの `Wreck Rewind > Build Web for GitHub Pages` を実行する。CLI では `unity run Game --timeout 1500 -- -nographics -buildTarget WebGL -executeMethod WreckRewind.Editor.BuildPrototype.Web`。出力先は `out/WebGame`。ローカルで確認するときは `python -m http.server 8000 --directory out/WebGame` で配信する。
 
 GitHub Pages はこのリポジトリの `gh-pages` ブランチを配信する。更新時は Web をビルドし、出力の中身を `.nojekyll` を含めて同ブランチに反映する。ブラウザーから OSM ファイルを使う場合は、出動地点の画面でファイルを選び、地図の中心座標を入力する。
 
