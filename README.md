@@ -1,6 +1,6 @@
 # 夜間解体班
 
-[ブラウザー版を遊ぶ](https://hayatok.github.io/wreck-rewind/)
+[ブラウザー版を遊ぶ](https://hayatok.github.io/wreck-rewind-play/)
 
 黄色い解体車で実在の街を走る、PCブラウザー・Windows向けの破壊スコアアタック。小物を壊して改造素材を集め、走行を一時停止して中央に出る改造候補から選ぶ。解体力を上げると、店舗や大木、地図に載っている名所まで壊せる。ひとつの街で走行が続き、破壊跡と改造も引き継ぐ。
 
@@ -114,7 +114,7 @@ Windows版はエディターの `Wreck Rewind > Build Windows Prototype` また�
 
 ブラウザー版は Unity 6000.3.28f1 の Web Build Support を追加し、エディターの `Wreck Rewind > Build Web for GitHub Pages` を実行する。CLI では `unity run Game --timeout 900 -- -nographics -buildTarget WebGL -executeMethod WreckRewind.Editor.BuildPrototype.Web`。出力先は `out/WebGame`。ローカルで確認するときは `python -m http.server 8000 --directory out/WebGame` で配信する。
 
-GitHub Pages は生成済みサイトの `gh-pages` ブランチのルートを配信する。更新時は Web をビルドし、出力の中身を `.nojekyll` を含めて同ブランチに反映する。ブラウザーから OSM ファイルを使う場合は、出動地点の画面でファイルを選び、地図の中心座標を入力する。
+GitHub Pages は配信用リポジトリ `hayatok/wreck-rewind-play` の `gh-pages` ブランチを配信する。更新時は Web をビルドし、出力の中身を `.nojekyll` を含めて同ブランチに反映する。ブラウザーから OSM ファイルを使う場合は、出動地点の画面でファイルを選び、地図の中心座標を入力する。
 
 BGMの譜面と音色は `tools/compose_night_theme.py` にある。NumPyを使い、`python tools/compose_night_theme.py --preview out/regional-audio/compositions` で地域別の試聴とゲーム用のステムを生成できる。終盤改造の追加前に出した得点は、区画選択で「旧記録」と表示する。達成した作業の数は引き継ぐ。
 
