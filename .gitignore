@@ -1,0 +1,14 @@
+# Local Unity imports and Windows deliverables
+/Game/Library/
+/Game/Temp/
+/Game/Logs/
+/Game/obj/
+/Game/UserSettings/
+/Game/MemoryCaptures/
+/Game/.vscode/
+/out/
+/tools/__pycache__/
+*.csproj
+*.sln
+*.slnx
+*.user

@@ -1,0 +1,14 @@
+Map data © OpenStreetMap contributors
+The OpenStreetMap data is available under the Open Database License 1.0.
+https://www.openstreetmap.org/copyright
+https://opendatacommons.org/licenses/odbl/1-0/
+
+The map snapshots are simplified extracts of OpenStreetMap geometry.
+Files ending in -street.json include selected road traces from those snapshots
+and separately authored connections. The footprint treatment, widths and
+destroyable targets are adapted for the game.
+
+RealCities/asakusa.xml and RealCities/amsterdam.xml are local extracts of
+OpenStreetMap source geometry and tags, available under the ODbL 1.0 above.
+They are included separately in MapData/RealCities in the Windows distribution.
+The models, surfaces, signs, characters and lighting are game artwork.
